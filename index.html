@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocketbook – open-source expense tracker</title>
+<meta name="claude:search" content="Project page for Pocketbook, an open-source expense tracker hosted on GitHub. It has a live receipt-style demo where you add and delete expenses, feature notes, a quick-start install block and links to the repository. Think GitHub Pages landing page for a personal finance tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#e9eff3; --ink:#12344d; --muted:#4d6678; --receipt:#fffdf8; --line:#c5d2db;
+  --accent:#e8a317; --accent-ink:#2b1d00; --bar:#2f7f9d; --code:#12344d; --code-ink:#e9eff3;
+  --danger:#b3412f;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f2230; --ink:#e6eef4; --muted:#9bb2c2; --receipt:#16303f; --line:#2a4557;
+    --accent:#f0b43a; --accent-ink:#2b1d00; --bar:#5bb4d3; --code:#0a1822; --code-ink:#e6eef4; --danger:#ef8a76;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f2230; --ink:#e6eef4; --muted:#9bb2c2; --receipt:#16303f; --line:#2a4557;
+  --accent:#f0b43a; --accent-ink:#2b1d00; --bar:#5bb4d3; --code:#0a1822; --code-ink:#e6eef4; --danger:#ef8a76;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;line-height:1.08;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+nav strong{font:800 1.25rem "Bricolage Grotesque",sans-serif}
+nav a{font-weight:500;text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:1px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:start;padding:36px 0 72px}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.1rem);font-weight:800;letter-spacing:-.025em}
+.lede{max-width:34rem;margin:20px 0 28px;color:var(--muted);font-size:1.15rem}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:.9rem;color:var(--muted)}
+.badges span{border:1px solid var(--line);border-radius:999px;padding:2px 12px}
+
+/* receipt demo */
+.receipt{background:var(--receipt);border:1px solid var(--line);border-radius:6px 6px 0 0;padding:22px 22px 30px;position:relative;
+  box-shadow:0 18px 30px -22px rgba(18,52,77,.45);
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+.receipt h2{font-size:1.15rem;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px dashed var(--line);padding-bottom:10px}
+.receipt h2 small{font:500 .85rem "Instrument Sans",sans-serif;color:var(--muted)}
+form{display:grid;grid-template-columns:1fr 92px;gap:8px;margin:14px 0}
+form select,form button{grid-column:1/-1}
+input,select{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-width:0}
+select option{color:#12344d;background:#fff}
+form button{font:600 1rem "Instrument Sans",sans-serif;background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:10px;cursor:pointer}
+ul.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dotted var(--line)}
+.items .d{flex:1;min-width:0;overflow-wrap:anywhere}
+.items .c{font-size:.8rem;color:var(--muted)}
+.items .a{font-variant-numeric:tabular-nums;font-weight:600}
+.items button{border:0;background:none;color:var(--danger);cursor:pointer;font-size:.9rem;padding:4px 6px;border-radius:4px}
+.empty{color:var(--muted);padding:14px 0}
+.total{display:flex;justify-content:space-between;font:800 1.5rem "Bricolage Grotesque",sans-serif;margin:14px 0 10px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:84px 1fr 56px;gap:8px;align-items:center;font-size:.85rem}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--bar);transition:width .35s ease;min-width:2px}
+.bar b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.err{color:var(--danger);font-size:.85rem;min-height:1.2em;margin:-4px 0 4px}
+
+section.block{padding:64px 0;border-top:1px solid var(--line)}
+section.block h2{font-size:clamp(1.7rem,3.4vw,2.3rem);margin-bottom:28px;letter-spacing:-.015em}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.feat h3{font-size:1.2rem;margin-bottom:8px}
+.feat p{margin:0;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+pre{background:var(--code);color:var(--code-ink);border-radius:10px;padding:20px;overflow-x:auto;margin:0;font:400 .95rem/1.7 ui-monospace,Menlo,Consolas,monospace}
+pre .c{opacity:.6}
+.two p{color:var(--muted);margin:0 0 14px;max-width:32rem}
+ul.plain{margin:0;padding-left:1.2em;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;font-size:.95rem}
+@media (max-width:860px){
+  .hero,.two{grid-template-columns:1fr}
+  .feat{grid-template-columns:1fr;gap:26px}
+  .hero{gap:40px;padding-bottom:48px}
+}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <strong>Pocketbook</strong>
+    <a href="https://github.com/your-username/pocketbook">View on GitHub</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>Know where your money went this month.</h1>
+      <p class="lede">Pocketbook is a small, open-source expense tracker. Log a purchase in two taps, see spending by category, and keep your data on your own device.</p>
+      <div class="btns">
+        <a class="btn main" href="https://github.com/your-username/pocketbook">Star on GitHub</a>
+        <a class="btn" href="#start">Run it locally</a>
+      </div>
+      <div class="badges"><span>MIT license</span><span>No account</span><span>Works offline</span></div>
+    </div>
+
+    <div class="receipt" aria-label="Live demo">
+      <h2>Try it <small id="month"></small></h2>
+      <form id="f">
+        <input id="desc" placeholder="What did you buy?" aria-label="Description" maxlength="60" autocomplete="off">
+        <input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" aria-label="Amount">
+        <select id="cat" aria-label="Category">
+          <option>Food</option><option>Transport</option><option>Home</option><option>Fun</option><option>Other</option>
+        </select>
+        <button type="submit">Add expense</button>
+      </form>
+      <div class="err" id="err" role="alert"></div>
+      <ul class="items" id="list"></ul>
+      <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </header>
+
+  <section class="block">
+    <h2>Built for quick, honest tracking</h2>
+    <div class="feat">
+      <div><h3>Add in seconds</h3><p>Description, amount, category. One form, no menus, no sign-up wall.</p></div>
+      <div><h3>See the split</h3><p>A running total and a per-category breakdown update as you type each entry.</p></div>
+      <div><h3>Your data stays yours</h3><p>Everything is stored in your browser. Export to CSV whenever you want a copy.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="start">
+    <h2>Run it locally</h2>
+    <div class="two">
+      <div>
+        <p>Clone the repo, install, and start the dev server. Then open the local address it prints.</p>
+        <ul class="plain">
+          <li>Node 18 or newer</li>
+          <li>No database or API keys</li>
+          <li>Deploys to GitHub Pages as static files</li>
+        </ul>
+      </div>
+      <pre><span class="c"># get the code</span>
+git clone https://github.com/your-username/pocketbook.git
+cd pocketbook
+
+<span class="c"># install and run</span>
+npm install
+npm run dev
+
+<span class="c"># build for GitHub Pages</span>
+npm run build</pre>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Contribute</h2>
+    <div class="two">
+      <p>Found a bug or want a feature, like recurring expenses or multiple currencies? Open an issue first so we can talk it through, then send a pull request.</p>
+      <div class="btns">
+        <a class="btn" href="https://github.com/your-username/pocketbook/issues">Open an issue</a>
+        <a class="btn" href="https://github.com/your-username/pocketbook/blob/main/CONTRIBUTING.md">Read the contributing guide</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Pocketbook is released under the MIT license.</span>
+    <span><a href="https://github.com/your-username/pocketbook">Source</a> · <a href="https://github.com/your-username/pocketbook/releases">Releases</a> · <a href="https://github.com/your-username/pocketbook/blob/main/LICENSE">License</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var KEY="pocketbook-demo", cats=["Food","Transport","Home","Fun","Other"];
+  var items=[
+    {id:1,d:"Groceries",a:48.2,c:"Food"},
+    {id:2,d:"Metro pass",a:30,c:"Transport"},
+    {id:3,d:"Movie night",a:16.5,c:"Fun"}
+  ];
+  try{var s=localStorage.getItem(KEY); if(s){var p=JSON.parse(s); if(Array.isArray(p)) items=p;}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){}}
+  function money(n){return "$"+n.toFixed(2);}
+  var list=document.getElementById("list"), bars=document.getElementById("bars");
+  document.getElementById("month").textContent=new Date().toLocaleString("en-US",{month:"long",year:"numeric"});
+
+  function render(){
+    list.textContent="";
+    if(!items.length){var e=document.createElement("li");e.className="empty";e.textContent="No expenses yet. Add your first one above.";list.appendChild(e);}
+    items.forEach(function(it){
+      var li=document.createElement("li");
+      var d=document.createElement("span");d.className="d";d.textContent=it.d;
+      var c=document.createElement("span");c.className="c";c.textContent=it.c;
+      var a=document.createElement("span");a.className="a";a.textContent=money(it.a);
+      var b=document.createElement("button");b.type="button";b.textContent="Remove";b.setAttribute("aria-label","Remove "+it.d);
+      b.onclick=function(){items=items.filter(function(x){return x.id!==it.id;});save();render();};
+      var wrap=document.createElement("span");wrap.className="d";wrap.appendChild(d);wrap.appendChild(document.createElement("br"));wrap.appendChild(c);
+      li.appendChild(wrap);li.appendChild(a);li.appendChild(b);list.appendChild(li);
+    });
+    var tot=items.reduce(function(s,x){return s+x.a;},0);
+    document.getElementById("total").textContent=money(tot);
+    bars.textContent="";
+    var sums={};cats.forEach(function(c){sums[c]=0;});
+    items.forEach(function(x){sums[x.c]=(sums[x.c]||0)+x.a;});
+    cats.forEach(function(c){
+      if(!sums[c])return;
+      var r=document.createElement("div");r.className="bar";
+      var l=document.createElement("span");l.textContent=c;
+      var t=document.createElement("span");var i=document.createElement("i");i.style.width=(sums[c]/tot*100)+"%";t.appendChild(i);
+      var v=document.createElement("b");v.textContent=money(sums[c]);
+      r.appendChild(l);r.appendChild(t);r.appendChild(v);bars.appendChild(r);
+    });
+  }
+
+  document.getElementById("f").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var d=document.getElementById("desc"),a=document.getElementById("amt"),c=document.getElementById("cat"),err=document.getElementById("err");
+    var amt=parseFloat(a.value);
+    if(!d.value.trim()){err.textContent="Add a short description.";d.focus();return;}
+    if(!(amt>0)){err.textContent="Enter an amount greater than 0.";a.focus();return;}
+    err.textContent="";
+    items.unshift({id:Date.now(),d:d.value.trim(),a:amt,c:c.value});
+    save();render();d.value="";a.value="";d.focus();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
